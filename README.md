@@ -86,9 +86,10 @@ graph TD
 Execute the following PowerShell script against a public route to verify Token Bucket & Circuit Breaker behavior:
 
 ```powershell
+$uri = "http://localhost:8080/api/v1/products/1"
 1..30 | ForEach-Object {
     try {
-        (Invoke-WebRequest -Uri "http://localhost:8080/api/v1/products/1" -UseBasicParsing).StatusCode
+        (Invoke-WebRequest -Uri $uri -UseBasicParsing).StatusCode
     } catch {
         $_.Exception.Response.StatusCode.Value__
     }
@@ -198,9 +199,10 @@ graph TD
 Redis Rate Limiter ve Circuit Breaker davranışını doğrulamak için aşağıdaki PowerShell komutunu çalıştırabilirsiniz:
 
 ```powershell
+$uri = "http://localhost:8080/api/v1/products/1"
 1..30 | ForEach-Object {
     try {
-        (Invoke-WebRequest -Uri "http://localhost:8080/api/v1/products/1" -UseBasicParsing).StatusCode
+        (Invoke-WebRequest -Uri $uri -UseBasicParsing).StatusCode
     } catch {
         $_.Exception.Response.StatusCode.Value__
     }
