@@ -3,15 +3,19 @@ name: Java CI with Maven
 on:
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - '**.md'
   pull_request:
     branches: [ "main" ]
+    paths-ignore:
+      - '**.md'
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
@@ -19,7 +23,7 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: maven
+          cache: 'maven'
 
       - name: Build and Run Integration Tests
         run: mvn -B clean verify --file pom.xml
@@ -30,3 +34,6 @@ jobs:
         with:
           name: surefire-test-reports
           path: target/surefire-reports/
+
+      - name: Verify Multi-Stage Production Docker Build
+        run: docker build -t api-gateway:ci .
