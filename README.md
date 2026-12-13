@@ -50,9 +50,10 @@ graph TD
 
     CB -->|"Healthy"| Router{"Route Matcher<br/>(GatewayConfig)"}
 
-    Router -->|"/api/v1/auth/**<br/>/products/**<br/>/orders/**"| CoreAPI["Core API Service :8081"]
+    Router -->|"/api/v1/auth/**<br/>/products/**<br/>/cart/**<br/>/orders/**"| CoreAPI["Core API Service :8081"]
     Router -->|"/api/v1/notifications/**"| NotifAPI["Notification Service :8082"]
 
+    style Gateway fill:#161b22,stroke:#30363d,stroke-width:1.5px,color:#e6edf3
     style Unauth fill:#4c1d1d,stroke:#ef4444,color:#fff
     style TooMany fill:#4a3518,stroke:#f59e0b,color:#fff
     style Fallback fill:#4c1d1d,stroke:#ef4444,color:#fff
@@ -161,9 +162,10 @@ graph TD
 
     CB -->|"Sağlıklı"| Router{"Rota Eşleştirici<br/>(GatewayConfig)"}
 
-    Router -->|"/api/v1/auth/**<br/>/products/**<br/>/orders/**"| CoreAPI["Core API Servisi :8081"]
+    Router -->|"/api/v1/auth/**<br/>/products/**<br/>/cart/**<br/>/orders/**"| CoreAPI["Core API Servisi :8081"]
     Router -->|"/api/v1/notifications/**"| NotifAPI["Bildirim Servisi :8082"]
 
+    style Gateway fill:#161b22,stroke:#30363d,stroke-width:1.5px,color:#e6edf3
     style Unauth fill:#4c1d1d,stroke:#ef4444,color:#fff
     style TooMany fill:#4a3518,stroke:#f59e0b,color:#fff
     style Fallback fill:#4c1d1d,stroke:#ef4444,color:#fff
