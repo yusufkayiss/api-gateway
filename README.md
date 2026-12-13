@@ -1,4 +1,4 @@
-# 🚪 E-Commerce API Gateway Service (`api-gateway`)
+# E-Commerce API Gateway Service (`api-gateway`)
 
 [![Java CI with Maven](https://github.com/yusufkayiss/api-gateway/actions/workflows/maven.yml/badge.svg)](https://github.com/yusufkayiss/api-gateway/actions/workflows/maven.yml)
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
@@ -12,12 +12,12 @@ High-performance, reactive, and resilient API Gateway service for the E-Commerce
 
 ---
 
-## 🌐 English
+## English
 
-### 🚀 Overview
+### Overview
 Central Entry Point and Reverse Proxy for the E-Commerce Microservices ecosystem. Designed to handle stateless JWT edge authentication, header spoofing protection, hybrid user/IP rate limiting via Reactive Redis (Token Bucket Algorithm), and fault-tolerant routing with graceful fallbacks across distributed backend services.
 
-### 🧩 Microservices Ecosystem
+### Microservices Ecosystem
 
 | Service | Repository | Port | Stack | Responsibility |
 | :--- | :--- | :---: | :--- | :--- |
@@ -26,7 +26,7 @@ Central Entry Point and Reverse Proxy for the E-Commerce Microservices ecosystem
 | **Payment Service** | [`payment-service`](https://github.com/yusufkayiss/payment-service) | `8083` | Java 21, Spring Boot 3.2, PostgreSQL, Flyway, RabbitMQ, Redis | Idempotent payment processing, Transactional Outbox & Saga compensation events |
 | **Notification Service** | [`notification-service`](https://github.com/yusufkayiss/notification-service) | `8082` | Java 21, Spring Boot 4.x, RabbitMQ, Brave/Zipkin | Asynchronous consumer listening to order/payment events for customer notifications |
 
-### 📐 Architecture & Request Flow
+### Architecture & Request Flow
 
 ```mermaid
 flowchart TD
@@ -61,14 +61,14 @@ flowchart TD
     style NotifAPI fill:#0d261a,stroke:#2ea043,color:#fff
 ```
 
-### ✨ Key Architectural Features
+### Key Architectural Features
 - **Edge JWT Security & Header Spoofing Protection:** Global reactive filter (`Order = -100`) strips any client-supplied `X-User-Id` header, validates the `Bearer` JWT signature/expiration, and injects the verified `X-User-Id` for downstream services before Redis tokens are consumed.
 - **Hybrid Distributed Rate Limiting:** Token Bucket rate limiter (`10 rps` replenish rate, `20` burst capacity) keyed by `user:<userId>` for authenticated traffic (preventing shared NAT/corporate Wi-Fi bottlenecks) and `ip:<clientIp>` for public routes.
 - **Circuit Breaker & Graceful Degradation:** Isolates downstream failures via Resilience4j with a `3s` `TimeLimiter`, `50%` failure threshold, and `10s` open-state wait duration, returning clean `503 Service Unavailable` JSON payloads instead of raw `500` errors.
 - **Programmatic Java Routing:** Type-safe `RouteLocatorBuilder` configuration with standardized JSON error handling (`GlobalErrorWebExceptionHandler`).
 - **Ephemeral Integration Testing:** Automated test suite spinning up real `redis:7-alpine` containers via Testcontainers and stubbing downstream microservices with WireMock.
 
-### 🚦 Routing & Security Matrix
+### Routing & Security Matrix
 
 | Path Pattern | HTTP Methods | Access Policy | Downstream Target | Fallback Endpoint |
 | :--- | :--- | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ flowchart TD
 | `/api/v1/notifications/**` | `ALL` | **JWT Required** | `notification-service` (`:8082`) | `/fallback/notifications` |
 | `/actuator/**` | `GET` | Public | Gateway Local | — |
 
-### 🧪 Testing Rate Limits & Resilience
+### Testing Rate Limits & Resilience
 
 Execute the following PowerShell script against a public route to verify Token Bucket & Circuit Breaker behavior:
 
@@ -98,7 +98,7 @@ Execute the following PowerShell script against a public route to verify Token B
 - **21+ Requests:** Returns `429 Too Many Requests` (Redis bucket depleted, rejected immediately at the gateway layer).
 - **Protected Routes without JWT (`/api/v1/orders`):** Returns `401 Unauthorized` immediately at `JwtAuthenticationFilter`.
 
-### 💻 Getting Started & Deployment
+### Getting Started & Deployment
 
 1. **Run Integration Tests (Docker Desktop required):**
    ```bash
@@ -123,12 +123,12 @@ Execute the following PowerShell script against a public route to verify Token B
 
 ---
 
-## 📍 Türkçe
+## Türkçe
 
-### 🚀 Genel Bakış
+### Genel Bakış
 E-Ticaret Mikroservis mimarisinin merkezi giriş kapısı ve ters proxy (reverse proxy) servisi. Stateless JWT kimlik doğrulama, sahte header (Header Spoofing) engelleme, Reactive Redis ile kullanıcı/IP bazlı dinamik istek sınırlama (Rate Limiting) ve Resilience4j Circuit Breaker ile hata toleranslı yönlendirme sağlamak için tasarlanmıştır.
 
-### 🧩 Mikroservis Ekosistemi
+### Mikroservis Ekosistemi
 
 | Servis | GitHub Deposu | Port | Teknoloji Yığını | Sorumluluk |
 | :--- | :--- | :---: | :--- | :--- |
@@ -137,7 +137,7 @@ E-Ticaret Mikroservis mimarisinin merkezi giriş kapısı ve ters proxy (reverse
 | **Payment Service** | [`payment-service`](https://github.com/yusufkayiss/payment-service) | `8083` | Java 21, Spring Boot 3.2, PostgreSQL, Flyway, RabbitMQ, Redis | Idempotent ödeme işleme, Transactional Outbox ve Saga telafi (compensation) olayları |
 | **Notification Service** | [`notification-service`](https://github.com/yusufkayiss/notification-service) | `8082` | Java 21, Spring Boot 4.x, RabbitMQ, Brave/Zipkin | RabbitMQ üzerinden sipariş/ödeme olaylarını dinleyip asenkron bildirim işleme |
 
-### 📐 Mimari ve İstek Akışı
+### Mimari ve İstek Akışı
 
 ```mermaid
 flowchart TD
@@ -172,14 +172,14 @@ flowchart TD
     style NotifAPI fill:#0d261a,stroke:#2ea043,color:#fff
 ```
 
-### ✨ Öne Çıkan Mimari Özellikler
+### Öne Çıkan Mimari Özellikler
 - **Merkezi JWT Doğrulama ve Header Spoofing Koruması:** En yüksek öncelikli reaktif filtre (`Order = -100`), dışarıdan gönderilen sahte `X-User-Id` başlıklarını temizler, `Bearer` JWT imzasını doğrular ve iç servislere güvenli `X-User-Id` bilgisini iletir.
 - **Hibrit Dağıtık Redis Rate Limiting:** Giriş yapmış kullanıcıları `user:<userId>` anahtarıyla kişiye özel sınırlandırarak ortak ağ (NAT / kurumsal Wi-Fi) çakışmalarını önler; anonim istekleri ise `ip:<ipAdresi>` üzerinden (`10 rps`, `20 burst`) korur.
 - **Circuit Breaker ve Graceful Degradation:** Downstream servislerdeki gecikme (`3s` timeout) veya kesintilerde devreyi açarak sistemin kilitlenmesini önler ve istemciye standart `503 Service Unavailable` JSON yanıtı döner.
 - **Programmatik Java Rotalama:** Tip güvenliği sağlayan `RouteLocatorBuilder` yapısı ve merkezi JSON hata yönetimi (`GlobalErrorWebExceptionHandler`).
 - **Testcontainers Entegrasyon Testleri:** Docker üzerinde izole `redis:7-alpine` konteyneri ve WireMock kullanarak tüm güvenlik, kota ve devre kesici senaryolarını otomatik doğrular.
 
-### 🚦 Rotalama ve Güvenlik Matrisi
+### Rotalama ve Güvenlik Matrisi
 
 | Yol Deseni (Path) | HTTP Metotları | Erişim Politikası | Hedef Servis | Fallback Ucu |
 | :--- | :--- | :--- | :--- | :--- |
@@ -191,7 +191,7 @@ flowchart TD
 | `/api/v1/notifications/**` | `ALL` | **JWT Zorunlu** | `notification-service` (`:8082`) | `/fallback/notifications` |
 | `/actuator/**` | `GET` | Herkese Açık (Public) | Gateway Yerel | — |
 
-### 🧪 Rate Limit ve Dayanıklılık Test Adımları
+### Rate Limit ve Dayanıklılık Test Adımları
 
 Redis Rate Limiter ve Circuit Breaker davranışını doğrulamak için aşağıdaki PowerShell komutunu çalıştırabilirsiniz:
 
@@ -209,7 +209,7 @@ Redis Rate Limiter ve Circuit Breaker davranışını doğrulamak için aşağı
 - **21 ve Üzeri İstekler:** `429 Too Many Requests` döner (Redis jeton kovası dolar, Gateway isteği backend'e iletmeden kapıda engeller).
 - **Tokensız Korumalı Uç İsteği (`/api/v1/orders`):** Doğrudan kapıda `401 Unauthorized` döner.
 
-### 💻 Kurulum, Test ve Dağıtım
+### Kurulum, Test ve Dağıtım
 
 1. **Entegrasyon Testlerini Çalıştırın (Docker Desktop gereklidir):**
    ```bash
