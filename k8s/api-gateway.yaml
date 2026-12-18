@@ -23,6 +23,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: api-gateway-config
+            - secretRef:
+                name: api-gateway-secret
           resources:
             requests:
               cpu: "250m"
