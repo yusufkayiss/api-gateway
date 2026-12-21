@@ -31,6 +31,11 @@ public class JwtUtil {
         return claims.getSubject();
     }
 
+    public String extractRole(Claims claims) {
+        Object role = claims.get("role");
+        return role != null ? String.valueOf(role) : null;
+    }
+
     private SecretKey getSigningKey() {
         byte[] keyBytes = Decoders.BASE64.decode(secret);
         return Keys.hmacShaKeyFor(keyBytes);

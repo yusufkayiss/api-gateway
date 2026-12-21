@@ -71,7 +71,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     }
 
     private boolean isPublicEndpoint(String path, HttpMethod method) {
-        if (path.startsWith("/api/v1/auth") || path.startsWith("/actuator") || path.startsWith("/fallback")) {
+        if (path.startsWith("/api/v1/auth") || path.equals("/actuator/health") || path.startsWith("/actuator/health/") || path.startsWith("/fallback")) {
             return true;
         }
         if (HttpMethod.GET.equals(method)) {
