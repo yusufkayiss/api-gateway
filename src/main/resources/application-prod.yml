@@ -1,7 +1,7 @@
 management:
   endpoint:
     health:
-      show-details: when-authorized
+      show-details: never
   tracing:
     sampling:
       probability: 0.2
