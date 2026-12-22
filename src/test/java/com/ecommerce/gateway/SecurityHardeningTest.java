@@ -70,6 +70,8 @@ class SecurityHardeningTest {
         for (int i = 0; i < 12; i++) {
             webTestClient.post()
                     .uri("/api/v1/auth/login")
+                    .header("X-Forwarded-For", "198.51.100." + (i + 1))
+                    .header("X-Real-IP", "203.0.113." + (i + 1))
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue("{\"email\":\"attacker@test.com\",\"password\":\"123\"}")
                     .exchange()
@@ -77,6 +79,7 @@ class SecurityHardeningTest {
                     .consumeWith(res -> statuses.add(res.getStatus()));
         }
 
+        assertThat(statuses).contains(HttpStatus.UNAUTHORIZED);
         assertThat(statuses).contains(HttpStatus.TOO_MANY_REQUESTS);
     }
 }

@@ -94,3 +94,6 @@ logging:
 
 jwt:
   secret: ${JWT_SECRET_KEY}
+
+rate-limit:
+  trusted-proxies: ${RATE_LIMIT_TRUSTED_PROXIES:}
