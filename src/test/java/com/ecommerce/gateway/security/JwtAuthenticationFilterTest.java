@@ -1,6 +1,6 @@
 package com.ecommerce.gateway.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class JwtAuthenticationFilterTest {
         JwtUtil jwtUtil = new JwtUtil();
         String secret = Base64.getEncoder().encodeToString("01234567890123456789012345678901".getBytes());
         ReflectionTestUtils.setField(jwtUtil, "secret", secret);
-        filter = new JwtAuthenticationFilter(jwtUtil, new ObjectMapper());
+        filter = new JwtAuthenticationFilter(jwtUtil, new JsonMapper());
     }
 
     @Test

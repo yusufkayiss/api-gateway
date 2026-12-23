@@ -1,7 +1,7 @@
 package com.ecommerce.gateway.security;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.core.Ordered;
@@ -27,9 +27,9 @@ import java.util.Map;
 public class ActuatorSecurityWebFilter implements WebFilter {
 
     private final JwtUtil jwtUtil;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
 
-    public ActuatorSecurityWebFilter(JwtUtil jwtUtil, ObjectMapper objectMapper) {
+    public ActuatorSecurityWebFilter(JwtUtil jwtUtil, JsonMapper objectMapper) {
         this.jwtUtil = jwtUtil;
         this.objectMapper = objectMapper;
     }
@@ -78,7 +78,7 @@ public class ActuatorSecurityWebFilter implements WebFilter {
         byte[] bytes;
         try {
             bytes = objectMapper.writeValueAsBytes(body);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             bytes = ("{\"status\":" + status.value() + ",\"message\":\"" + message + "\"}")
                     .getBytes(StandardCharsets.UTF_8);
         }
