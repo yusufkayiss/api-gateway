@@ -1,6 +1,6 @@
 package com.ecommerce.gateway.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -31,7 +31,7 @@ class ActuatorSecurityWebFilterTest {
         base64Secret = Base64.getEncoder().encodeToString("01234567890123456789012345678901".getBytes());
         JwtUtil jwtUtil = new JwtUtil();
         ReflectionTestUtils.setField(jwtUtil, "secret", base64Secret);
-        filter = new ActuatorSecurityWebFilter(jwtUtil, new ObjectMapper());
+        filter = new ActuatorSecurityWebFilter(jwtUtil, new JsonMapper());
     }
 
     @Test

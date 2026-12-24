@@ -3,7 +3,10 @@ package com.ecommerce.gateway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import com.github.tomakehurst.wiremock.WireMockServer;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -19,16 +22,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-                "services.core-api.uri=http://localhost:${wiremock.server.port}",
-                "services.notification.uri=http://localhost:${wiremock.server.port}"
-        }
-)
-@AutoConfigureWireMock(port = 0)
+@AutoConfigureWebTestClient
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 class SecurityHardeningTest {
 
@@ -36,10 +34,29 @@ class SecurityHardeningTest {
     static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
             .withExposedPorts(6379);
 
+    private static final WireMockServer wireMock = new WireMockServer(wireMockConfig().dynamicPort());
+
     @DynamicPropertySource
     static void redisProps(DynamicPropertyRegistry registry) {
+        if (!wireMock.isRunning()) {
+            wireMock.start();
+        }
+        registry.add("services.core-api.uri", wireMock::baseUrl);
+        registry.add("services.notification.uri", wireMock::baseUrl);
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
+    }
+
+    @BeforeEach
+    void resetWireMock() {
+        wireMock.resetAll();
+    }
+
+    @AfterAll
+    static void stopWireMock() {
+        if (wireMock.isRunning()) {
+            wireMock.stop();
+        }
     }
 
     @Autowired
@@ -47,7 +64,7 @@ class SecurityHardeningTest {
 
     @Test
     void shouldAttachEnterpriseSecurityHeadersToResponses() {
-        stubFor(get(urlEqualTo("/api/v1/products"))
+        wireMock.stubFor(get(urlEqualTo("/api/v1/products"))
                 .willReturn(aResponse().withStatus(200).withBody("[]")));
 
         webTestClient.get()
@@ -63,7 +80,7 @@ class SecurityHardeningTest {
 
     @Test
     void shouldApplyStrictRateLimitOnAuthEndpoints() {
-        stubFor(post(urlEqualTo("/api/v1/auth/login"))
+        wireMock.stubFor(post(urlEqualTo("/api/v1/auth/login"))
                 .willReturn(aResponse().withStatus(401).withBody("{\"error\":\"Bad credentials\"}")));
 
         List<HttpStatusCode> statuses = new ArrayList<>();
