@@ -4,6 +4,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.buffer.DataBuffer;
@@ -17,6 +19,7 @@ import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -28,10 +31,23 @@ public class ActuatorSecurityWebFilter implements WebFilter {
 
     private final JwtUtil jwtUtil;
     private final JsonMapper objectMapper;
+    private final int serverPort;
+    private final int managementPort;
 
     public ActuatorSecurityWebFilter(JwtUtil jwtUtil, JsonMapper objectMapper) {
+        this(jwtUtil, objectMapper, "8080", "-1");
+    }
+
+    @Autowired
+    public ActuatorSecurityWebFilter(
+            JwtUtil jwtUtil,
+            JsonMapper objectMapper,
+            @Value("${server.port:8080}") String serverPort,
+            @Value("${management.server.port:-1}") String managementPort) {
         this.jwtUtil = jwtUtil;
         this.objectMapper = objectMapper;
+        this.serverPort = parsePort(serverPort, 8080);
+        this.managementPort = parsePort(managementPort, -1);
     }
 
     @Override
@@ -43,6 +59,11 @@ public class ActuatorSecurityWebFilter implements WebFilter {
 
         // Liveness / readiness health probe'lari acik kalir (show-details: never)
         if (path.equals("/actuator/health") || path.startsWith("/actuator/health/")) {
+            return chain.filter(exchange);
+        }
+
+        // Sadece ayri ic yonetim portunda Prometheus scrape erisimine izin verilir (dis 8080 portunda 401/403 korunur)
+        if (path.equals("/actuator/prometheus") && isDedicatedManagementPort(exchange)) {
             return chain.filter(exchange);
         }
 
@@ -61,6 +82,25 @@ public class ActuatorSecurityWebFilter implements WebFilter {
             return chain.filter(exchange);
         } catch (JwtException | IllegalArgumentException ex) {
             return writeError(exchange, HttpStatus.UNAUTHORIZED, "Invalid or expired JWT token.");
+        }
+    }
+
+    private boolean isDedicatedManagementPort(ServerWebExchange exchange) {
+        if (managementPort <= 0 || managementPort == serverPort) {
+            return false;
+        }
+        InetSocketAddress localAddress = exchange.getRequest().getLocalAddress();
+        return localAddress != null && localAddress.getPort() == managementPort;
+    }
+
+    private static int parsePort(String value, int defaultPort) {
+        if (value == null || value.isBlank()) {
+            return defaultPort;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException ex) {
+            return defaultPort;
         }
     }
 

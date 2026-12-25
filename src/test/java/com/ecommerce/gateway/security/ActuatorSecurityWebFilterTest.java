@@ -15,6 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
+import java.net.InetSocketAddress;
 import java.util.Base64;
 import java.util.Date;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -108,6 +109,78 @@ class ActuatorSecurityWebFilterTest {
 
         filter.filter(exchange, chain).block();
         assertThat(called.get()).isTrue();
+    }
+
+    @Test
+    @DisplayName("/actuator/prometheus ayri yonetim portunda anonim gecebilmeli")
+    void shouldAllowPrometheusOnDedicatedManagementPort() {
+        JwtUtil jwtUtil = new JwtUtil();
+        ReflectionTestUtils.setField(jwtUtil, "secret", base64Secret);
+        ActuatorSecurityWebFilter mgmtFilter = new ActuatorSecurityWebFilter(jwtUtil, new JsonMapper(), "8080", "8084");
+
+        AtomicBoolean called = new AtomicBoolean(false);
+        WebFilterChain chain = ex -> {
+            called.set(true);
+            return Mono.empty();
+        };
+
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/actuator/prometheus")
+                        .localAddress(new InetSocketAddress("127.0.0.1", 8084))
+                        .build()
+        );
+
+        mgmtFilter.filter(exchange, chain).block();
+        assertThat(called.get()).isTrue();
+    }
+
+    @Test
+    @DisplayName("/actuator/prometheus ana portta sahte Host basligiyla bile 401 donmeli")
+    void shouldRejectPrometheusOnPublicPortEvenWithSpoofedHost() {
+        JwtUtil jwtUtil = new JwtUtil();
+        ReflectionTestUtils.setField(jwtUtil, "secret", base64Secret);
+        ActuatorSecurityWebFilter mgmtFilter = new ActuatorSecurityWebFilter(jwtUtil, new JsonMapper(), "8080", "8084");
+
+        AtomicBoolean called = new AtomicBoolean(false);
+        WebFilterChain chain = ex -> {
+            called.set(true);
+            return Mono.empty();
+        };
+
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/actuator/prometheus")
+                        .header(HttpHeaders.HOST, "api-gateway:8084")
+                        .localAddress(new InetSocketAddress("127.0.0.1", 8080))
+                        .build()
+        );
+
+        mgmtFilter.filter(exchange, chain).block();
+        assertThat(called.get()).isFalse();
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("/actuator/metrics ayri yonetim portunda tokensiz 401 donmeli")
+    void shouldRejectMetricsOnDedicatedManagementPortWithoutToken() {
+        JwtUtil jwtUtil = new JwtUtil();
+        ReflectionTestUtils.setField(jwtUtil, "secret", base64Secret);
+        ActuatorSecurityWebFilter mgmtFilter = new ActuatorSecurityWebFilter(jwtUtil, new JsonMapper(), "8080", "8084");
+
+        AtomicBoolean called = new AtomicBoolean(false);
+        WebFilterChain chain = ex -> {
+            called.set(true);
+            return Mono.empty();
+        };
+
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/actuator/metrics")
+                        .localAddress(new InetSocketAddress("127.0.0.1", 8084))
+                        .build()
+        );
+
+        mgmtFilter.filter(exchange, chain).block();
+        assertThat(called.get()).isFalse();
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     private String buildToken(String subject, String role) {
